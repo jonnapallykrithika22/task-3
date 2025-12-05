@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 3 – Interactive Quiz Challenge</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      transition: 0.4s ease-in-out;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* Backgrounds */
+    .bg1 {
+      background-image: url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee");
+    }
+    .bg2 {
+      background-image: url("https://images.unsplash.com/photo-1503676260728-1c00da094a0b");
+    }
+    .bg3 {
+      background-image: url("https://images.unsplash.com/photo-1522199755839-a2bacb67c546");
+    }
+    .bg4 {
+      background-image: url("https://images.unsplash.com/photo-1522202176988-66273c2fd55f");
+    }
+
+    .quiz-box {
+      width: 750px;
+      max-width: 95%;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, #7f00ff, #e100ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    .question {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .options label {
+      display: block;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 12px;
+      background: #f3f3f3;
+      cursor: pointer;
+      transition: 0.3s;
+      border: 1px solid #ccc;
+      font-size: 1.05rem;
+    }
+
+    .options label:hover {
+      background: #e8ddff;
+      transform: scale(1.02);
+    }
+
+    button {
+      padding: 15px 35px;
+      font-size: 1.2rem;
+      background: linear-gradient(90deg, #7f00ff, #e100ff);
+      border: none;
+      color: white;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+    }
+
+    .bg-buttons {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+    }
+
+    .bg-buttons button {
+      padding: 8px 15px;
+      margin-right: 6px;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #333;
+      color: white;
+    }
+  </style>
+</head>
+<body class="bg1">
+
+  <!-- Background switch buttons -->
+  <div class="bg-buttons">
+    <button onclick="changeBG(1)">BG 1</button>
+    <button onclick="changeBG(2)">BG 2</button>
+    <button onclick="changeBG(3)">BG 3</button>
+    <button onclick="changeBG(4)">BG 4</button>
+  </div>
+
+  <div class="quiz-box">
+    <h1>Quiz Challenge</h1>
+
+    <div id="quiz-area">
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <button onclick="nextQuestion()">Next</button>
+      <div class="score" id="score"></div>
+    </div>
+  </div>
+
+  <script>
+    // Background Switching Function
+    function changeBG(num) {
+      document.body.className = "bg" + num;
+    }
+
+    const quizBank = [
+      {
+        type: "single",
+        question: "Which planet is known as the Red Planet?",
+        options: ["Earth", "Mars", "Venus", "Mercury"],
+        answer: ["Mars"],
+      },
+      {
+        type: "multi",
+        question: "Select all programming languages:",
+        options: ["Python", "CSS", "Java", "HTML"],
+        answer: ["Python", "Java"],
+      },
+      {
+        type: "single",
+        question: "Who discovered gravity?",
+        options: ["Albert Einstein", "Isaac Newton", "Galileo", "Edison"],
+        answer: ["Isaac Newton"],
+      },
+      {
+        type: "single",
+        question: "Which is the longest river in the world?",
+        options: ["Nile", "Amazon", "Ganga", "Yangtze"],
+        answer: ["Nile"],
+      },
+      {
+        type: "multi",
+        question: "Which of the following are mammals?",
+        options: ["Whale", "Shark", "Bat", "Frog"],
+        answer: ["Whale", "Bat"],
+      },
+    ];
+
+    let quizSet = [...quizBank];
+    let qIndex = 0;
+    let score = 0;
+
+    function loadQuestion() {
+      let q = quizSet[qIndex];
+      document.getElementById("question").innerText = q.question;
+
+      const optDiv = document.getElementById("options");
+      optDiv.innerHTML = "";
+
+      q.options.forEach(option => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+
+        input.type = q.type === "single" ? "radio" : "checkbox";
+        input.name = "option";
+        input.value = option;
+
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(option));
+        optDiv.appendChild(label);
+      });
+    }
+
+    function getSelected() {
+      const inputs = document.querySelectorAll("input[name=option]:checked");
+      return Array.from(inputs).map(i => i.value);
+    }
+
+    function nextQuestion() {
+      let q = quizSet[qIndex];
+      let selected = getSelected();
+
+      if (selected.length === 0) {
+        alert("Please select an answer!");
+        return;
+      }
+
+      if (
+        selected.length === q.answer.length &&
+        selected.every(ans => q.answer.includes(ans))
+      ) {
+        score++;
+      }
+
+      qIndex++;
+
+      if (qIndex < quizSet.length) {
+        loadQuestion();
+      } else {
+        document.getElementById("quiz-area").innerHTML =
+          `<h2>Quiz Completed!</h2>
+           <p class='score'>Your Score: ${score}/${quizSet.length}</p>
+           <button onclick='restart()'>Restart</button>`;
+      }
+    }
+
+    function restart() {
+      qIndex = 0;
+      score = 0;
+      quizSet = [...quizBank];
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+
+</body>
+</html>
